@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Denis BTC: Void & Rainbow Update</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root { --btc: #f7931a; --bg: #080808; --pink: #ff55ff; --fire-main: #ff6600; --fire-core: #fff0cc; }
+        body {
+            margin: 0; background: var(--bg); color: #fff;
+            font-family: 'Press Start 2P', cursive; overflow: hidden;
+            display: flex; flex-direction: column; height: 100vh;
+            user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        .tabs { display: flex; background: #000; border-bottom: 2px solid #333; z-index: 100; }
+        .tab-btn { flex: 1; padding: 15px 5px; border: none; background: none; color: #666; font-family: inherit; font-size: 7px; cursor: pointer; }
+        .tab-btn.active { color: var(--btc); border-bottom: 3px solid var(--btc); }
+        
+        .content { flex-grow: 1; display: none; flex-direction: column; align-items: center; position: relative; padding-top: 10px; overflow-y: auto; }
+        .content.active { display: flex; }
+
+        #balance { font-size: 20px; color: var(--btc); margin: 15px 0; text-shadow: 0 0 10px rgba(247, 147, 26, 0.5); z-index: 10; }
+        
+        #hero-container { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; cursor: pointer; position: relative; }
+        
+        #aura-label {
+            position: absolute; bottom: 75%; font-size: 9px;
+            color: #fff; text-shadow: 0 0 5px #fff, 0 0 10px var(--fire-main);
+            opacity: 0; transition: opacity 0.5s ease; z-index: 10;
+        }
+        .burning #aura-label { opacity: 1; animation: label-pulse 1s infinite alternate; }
+
+        .fire-wrapper {
+            position: absolute; bottom: 35%; width: 280px; height: 320px;
+            opacity: 0; transition: opacity 0.5s ease; pointer-events: none; z-index: 1;
+            filter: blur(2px) contrast(1.5);
+        }
+        .burning .fire-wrapper { opacity: 1; }
+        
+        .flame-base {
+            position: absolute; bottom: 0; left: 10%; width: 80%; height: 90%;
+            background: var(--fire-main);
+            border-radius: 50% 50% 20% 20%; animation: flame-dance 0.2s infinite alternate;
+            filter: blur(15px); mix-blend-mode: screen;
+        }
+        .flame-core {
+            position: absolute; bottom: 5%; left: 25%; width: 50%; height: 60%;
+            background: radial-gradient(ellipse at bottom, #fff 0%, var(--fire-core) 50%, transparent 90%);
+            border-radius: 50%; animation: flame-dance 0.15s infinite alternate-reverse;
+            filter: blur(5px); mix-blend-mode: screen; opacity: 0.8;
+        }
+        @keyframes flame-dance { 0% { transform: scaleY(1) skewX(-1deg); } 100% { transform: scaleY(1.1) skewX(1deg); } }
+
+        #hero { width: 280px; height: 280px; image-rendering: pixelated; z-index: 5; transition: transform 0.05s; }
+        
+        .particle { position: absolute; pointer-events: none; text-shadow: 2px 2px #000; z-index: 1000; font-weight: bold; font-size: 20px; animation: fly 0.6s ease-out forwards; }
+        @keyframes fly { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-120px) scale(0.5); opacity: 0; } }
+
+        .shop-container { width: 90%; }
+        .item { background: #1a1a1a; border: 2px solid #333; margin: 10px 0; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 7px; }
+        .buy-btn { background: var(--btc); border: none; padding: 10px; font-family: inherit; font-size: 7px; color: #000; cursor: pointer; }
+        
+        #rebirth-btn { 
+            background: var(--pink); border: none; padding: 20px; 
+            font-family: inherit; font-size: 10px; cursor: pointer; 
+            color: #000; width: 80%; margin-top: 20px;
+            box-shadow: 0 0 15px var(--pink);
+            transition: 0.3s;
+        }
+        #rebirth-btn:disabled { background: #444; box-shadow: none; color: #777; cursor: default; }
+    </style>
+</head>
+<body>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="changeTab('game', event)">ИГРА</button>
+        <button class="tab-btn" onclick="changeTab('shop-tab', event)">ШОП</button>
+        <button class="tab-btn" onclick="changeTab('settings-tab', event)">⚙️</button>
+        <button class="tab-btn" onclick="changeTab('top', event)">СТАТЫ</button>
+    </div>
+
+    <div id="game" class="content active">
+        <div id="balance">₿ 0</div>
+        <div id="hero-container" onmousedown="handleAction(event)" ontouchstart="handleAction(event)">
+            <div id="aura-label">АУРА ДЕНИСА</div>
+            <div class="fire-wrapper">
+                <div class="flame-base"></div>
+                <div class="flame-core"></div>
+            </div>
+            <svg id="hero" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                <g id="skin-layer"></g>
+            </svg>
+            <div id="nick-tag" style="margin-top:10px; font-size: 8px; color: #777;" onclick="event.stopPropagation(); rename()">ИГРОК</div>
+        </div>
+    </div>
+
+    <div id="shop-tab" class="content">
+        <div class="shop-container">
+            <div style="background: linear-gradient(135deg, #200, #111); padding: 20px; border: 3px solid gold; text-align: center; margin-bottom: 20px;">
+                <div style="font-size: 10px; color: gold; margin-bottom: 10px;">КЕЙС АУР</div>
+                <button class="buy-btn" style="width:100%; padding: 15px;" onclick="openBox()">КУПИТЬ (1000 ₿)</button>
+                <div id="chance-info" style="font-size: 6px; color: #666; margin-top: 10px;">Rainbow: 5%</div>
+            </div>
+            <div class="item">КОКОС (x2)<button id="btn-coco" class="buy-btn" onclick="buy(1)">100 ₿</button></div>
+            <div class="item">СОФРОНИЙ (x3)<button id="btn-sofron" class="buy-btn" onclick="buy(2)">400 ₿</button></div>
+        </div>
+    </div>
+
+    <div id="settings-tab" class="content">
+        <h3 style="font-size: 9px;">ЦВЕТ АУРЫ</h3>
+        <select id="aura-list" onchange="applyAura(this.value)" style="width:85%; background:#000; color:#fff; padding:15px; font-family:inherit; border:1px solid #444;"></select>
+    </div>
+
+    <div id="top" class="content">
+        <div id="stats" style="font-size: 10px; text-align: center; margin-top: 30px; line-height: 2.5;"></div>
+        <button id="rebirth-btn" onclick="rebirth()">REBIRTH</button>
+    </div>
+
+    <script>
+        const KEY = 'denis_void_rainbow_v10';
+        const REB_COSTS = [2000, 5000, 10000];
+        
+        const AURA_DB = {
+            orange: { n: "ОРАНЖЕВЫЙ (БАЗА)", c1: "#ff6600", cc: "#fff0cc" },
+            red: { n: "КРАСНЫЙ", c1: "#ff0000", cc: "#ffcccc" },
+            yellow: { n: "ЖЕЛТЫЙ", c1: "#ffcc00", cc: "#ffffcc" },
+            green: { n: "ЗЕЛЕНЫЙ", c1: "#00ff00", cc: "#ccffcc" },
+            cyan: { n: "ГОЛУБОЙ", c1: "#00ffff", cc: "#ccffff" },
+            blue: { n: "СИНИЙ", c1: "#0000ff", cc: "#ccccff" },
+            purple: { n: "ФИОЛЕТОВЫЙ", c1: "#9900ff", cc: "#e6ccff" },
+            rainbow: { n: "★ РАДУГА ★", c1: "rainbow", cc: "#fff", special: true }
+        };
+
+        const POOL = ['red', 'yellow', 'green', 'cyan', 'blue', 'purple'];
+
+        let data = { nick: "ИГРОК", btc: 0, pwr: 1, rb: 0, sofron: false, coco: false, auras: ['orange'], curAura: 'orange' };
+        let combo = 0, last = 0, auraTimer = null;
+
+        function load() {
+            const s = localStorage.getItem(KEY);
+            if(s) data = JSON.parse(s);
+            updateAuraList(); applyAura(data.curAura); render();
+        }
+        function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+
+        function handleAction(e) {
+            if (e.type === 'touchstart') e.preventDefault();
+            const now = Date.now();
+            combo = (now - last < 350) ? combo + 1 : 1;
+            last = now;
+
+            const val = data.pwr * Math.pow(2, data.rb);
+            data.btc += val;
+
+            const p = document.createElement('div');
+            p.className = 'particle'; p.innerText = '+' + Math.floor(val);
+            const rect = document.getElementById('hero-container').getBoundingClientRect();
+            p.style.left = (rect.left + rect.width / 2) + 'px';
+            p.style.top = (rect.top + rect.height / 2) + 'px';
+            
+            if (combo > 6) {
+                document.getElementById('hero-container').classList.add('burning');
+                clearTimeout(auraTimer);
+                auraTimer = setTimeout(() => {
+                    document.getElementById('hero-container').classList.remove('burning');
+                    combo = 0;
+                }, 700);
+            }
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 600);
+            render(); save();
+        }
+
+        function rebirth() {
+            if (data.rb >= REB_COSTS.length) return;
+            const cost = REB_COSTS[data.rb];
+            if (data.btc >= cost) {
+                data.btc = 0; data.pwr = 1; data.coco = false; data.sofron = false;
+                data.rb++; 
+                alert("ПЕРЕРОЖДЕНИЕ!");
+                render(); save();
+            }
+        }
+
+        function buy(id) {
+            if(id === 1 && data.btc >= 100 && !data.coco) { 
+                data.btc -= 100; data.pwr *= 2; data.coco = true; 
+                showBuyFeedback('btn-coco');
+            }
+            if(id === 2 && data.btc >= 400 && !data.sofron) { 
+                data.btc -= 400; data.pwr *= 3; data.sofron = true; 
+                showBuyFeedback('btn-sofron');
+            }
+            render(); save();
+        }
+
+        function showBuyFeedback(btnId) {
+            const btn = document.getElementById(btnId);
+            btn.innerText = "КУПЛЕНО!";
+            setTimeout(() => render(), 2000);
+        }
+
+        function openBox() {
+            if(data.btc < 1000) return alert("МАЛО ₿");
+            data.btc -= 1000;
+
+            let missingNormal = POOL.filter(x => !data.auras.includes(x));
+            let hasRainbow = data.auras.includes('rainbow');
+            
+            // Если все обычные собраны, шанс радуги 10%, иначе 5%
+            let rainbowChance = (missingNormal.length === 0) ? 0.10 : 0.05;
+            let roll = Math.random();
+
+            if (roll < rainbowChance) {
+                if (!hasRainbow) {
+                    data.auras.push('rainbow');
+                    alert("ВЫПАЛА РАДУЖНАЯ АУРА! ШАНС БЫЛ " + (rainbowChance * 100) + "%");
+                } else {
+                    alert("ВЫПАЛ ПОВТОР РАДУГИ (ПУСТОТА)");
+                }
+            } else {
+                // Выпала обычная секция
+                if (missingNormal.length > 0) {
+                    let won = missingNormal[Math.floor(Math.random() * missingNormal.length)];
+                    data.auras.push(won);
+                    alert("ВЫПАЛА АУРА: " + AURA_DB[won].n);
+                } else {
+                    // Если все обычные уже есть - выпадает пустота
+                    alert("ВЫПАЛА ПУСТОТА...");
+                }
+            }
+
+            updateAuraList(); render(); save();
+        }
+
+        function applyAura(id) {
+            data.curAura = id;
+            const style = document.documentElement.style;
+            if (AURA_DB[id].special) {
+                style.setProperty('--fire-main', 'linear-gradient(to top, #f00, #ff0, #0f0, #0ff, #00f, #f0f)');
+                style.setProperty('--fire-core', '#fff');
+            } else {
+                style.setProperty('--fire-main', AURA_DB[id].c1);
+                style.setProperty('--fire-core', AURA_DB[id].cc);
+            }
+            save();
+        }
+
+        function updateAuraList() {
+            const l = document.getElementById('aura-list'); l.innerHTML = "";
+            data.auras.forEach(id => {
+                const o = document.createElement('option'); o.value = id; o.innerText = AURA_DB[id].n;
+                if(id === data.curAura) o.selected = true;
+                l.appendChild(o);
+            });
+        }
+
+        function render() {
+            document.getElementById('balance').innerText = '₿ ' + Math.floor(data.btc);
+            document.getElementById('nick-tag').innerText = data.nick + (data.sofron ? " (СОФРОНИЙ)" : "");
+            
+            const s = document.getElementById('skin-layer');
+            if (data.sofron) {
+                s.innerHTML = `<rect x="8" y="10" width="16" height="18" fill="#8D6E63"/><rect x="8" y="7" width="16" height="4" fill="#1A110A"/><rect x="9" y="15" width="6" height="4" stroke="#000" fill="none"/><rect x="17" y="15" width="6" height="4" stroke="#000" fill="none"/><rect x="11" y="16" width="1" height="1" fill="#000"/><rect x="20" y="16" width="1" height="1" fill="#000"/><rect x="13" y="24" width="6" height="1" fill="#4E342E"/>`;
+            } else {
+                s.innerHTML = `<rect x="8" y="10" width="16" height="18" fill="#FFDBAC"/><rect x="8" y="6" width="16" height="6" fill="#4B3621"/><rect x="9" y="15" width="6" height="4" stroke="#222" fill="none"/><rect x="17" y="15" width="6" height="4" stroke="#222" fill="none"/><rect x="11" y="16" width="2" height="2" fill="#fff"/><rect x="19" y="16" width="2" height="2" fill="#fff"/><rect x="12" y="17" width="1" height="1" fill="#000"/><rect x="20" y="17" width="1" height="1" fill="#000"/>`;
+            }
+
+            document.getElementById('btn-coco').innerText = data.coco ? "ОК" : "100 ₿";
+            document.getElementById('btn-coco').disabled = data.coco;
+            document.getElementById('btn-sofron').innerText = data.sofron ? "ОК" : "400 ₿";
+            document.getElementById('btn-sofron').disabled = data.sofron;
+
+            // Обновление инфо о шансах
+            let missingNormal = POOL.filter(x => !data.auras.includes(x));
+            document.getElementById('chance-info').innerText = (missingNormal.length === 0) ? "MODE: VOID | RAINBOW: 10%" : "MODE: NORMAL | RAINBOW: 5%";
+
+            document.getElementById('stats').innerHTML = `
+                <span style="color:var(--btc)">ИГРОК:</span> ${data.nick}<br>
+                <span style="color:var(--pink)">REBIRTHS:</span> ${data.rb}/3<br>
+                <span style="color:#0f0">МНОЖИТЕЛЬ:</span> x${Math.pow(2, data.rb)}<br>
+                <span style="color:cyan">КЛИК:</span> ${Math.floor(data.pwr * Math.pow(2, data.rb))} ₿
+            `;
+
+            const rbBtn = document.getElementById('rebirth-btn');
+            if (data.rb < REB_COSTS.length) {
+                const cost = REB_COSTS[data.rb];
+                rbBtn.innerText = `REBIRTH (${cost} ₿)`;
+                rbBtn.disabled = data.btc < cost;
+            } else {
+                rbBtn.innerText = "МАКС. УРОВЕНЬ";
+                rbBtn.disabled = true;
+            }
+        }
+
+        function changeTab(id, e) {
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active'); e.currentTarget.classList.add('active');
+        }
+
+        function rename() { const n = prompt("НИК:", data.nick); if(n) { data.nick = n.toUpperCase().substring(0,10); render(); save(); } }
+        load();
+    </script>
+</body>
+</html>
